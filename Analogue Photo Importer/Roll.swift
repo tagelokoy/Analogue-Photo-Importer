@@ -39,6 +39,9 @@ struct Roll: Identifiable {
     /// The result of the last EXIF rewrite, if any.
     var exifResult: EXIFRewriter.RewriteResult?
 
+    /// The result of the last Photos import, if any.
+    var importResult: PhotosImporter.ImportResult?
+
     // MARK: - Computed properties
 
     var photoCount: Int { photos.count }

@@ -39,23 +39,15 @@ struct RollDetailView: View {
     ]
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                // MARK: - Roll name (above the grid, always visible)
-                rollNameField
-                    .padding(.horizontal)
-                    .padding(.top)
-
-                // The contact-sheet grid
+        HStack(spacing: 0) {
+            // MARK: - Main area: contact-sheet grid
+            ScrollView {
                 LazyVGrid(columns: columns, spacing: 8) {
                     ForEach(roll.photos, id: \.self) { photoURL in
                         ThumbnailView(photoURL: photoURL)
                             .onHover { hovering in
                                 hoveredPhotoURL = hovering ? photoURL : nil
                             }
-                            // Each cell reports its frame via a preference
-                            // key when it's the hovered cell. The grid reads
-                            // this to position the zoomed overlay.
                             .background {
                                 GeometryReader { geo in
                                     Color.clear
@@ -69,16 +61,12 @@ struct RollDetailView: View {
                             }
                     }
                 }
-                // Named coordinate space so cell frames are measured
-                // relative to the grid, matching the overlay's space.
                 .coordinateSpace(name: "grid")
                 .onPreferenceChange(CellFramePreference.self) { frame in
                     if let frame {
                         hoveredCellFrame = frame
                     }
                 }
-                // The zoomed preview lives as an overlay on the grid,
-                // so it draws on top of every cell unconditionally.
                 .overlay {
                     if hoveredPhotoURL != nil {
                         zoomedPreview
@@ -90,13 +78,14 @@ struct RollDetailView: View {
                     }
                 }
                 .animation(.spring(duration: 0.2), value: hoveredPhotoURL != nil)
-                .padding(.horizontal)
-
-                // MARK: - Metadata form (below the grid)
-                metadataForm
-                    .padding(.horizontal)
-                    .padding(.bottom)
+                .padding()
             }
+
+            Divider()
+
+            // MARK: - Right panel: metadata & actions (always visible)
+            metadataSidebar
+                .frame(width: 260)
         }
         .task(id: hoveredPhotoURL) {
             guard let url = hoveredPhotoURL else {
@@ -106,9 +95,6 @@ struct RollDetailView: View {
             let size = ThumbnailView.cellSize * Self.hoverScale
             zoomedImage = await ThumbnailService.generateThumbnail(for: url, size: size)
         }
-        // Save last-used values whenever they change. .onChange fires
-        // each time the bound property updates; we write through to
-        // @AppStorage so the values persist across sessions.
         .onChange(of: roll.filmStock) { _, newValue in
             if !newValue.isEmpty { lastFilmStock = newValue }
         }
@@ -117,83 +103,86 @@ struct RollDetailView: View {
         }
     }
 
-    // MARK: - Roll name field
+    // MARK: - Metadata sidebar
 
-    private var rollNameField: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                // The roll name is the star of the show.
-                // prompt: is the grey placeholder text shown when empty.
-                TextField("Roll name", text: $roll.name, prompt: Text("Den med Mitsubishi"))
-                    .font(.title)
-                    .fontWeight(.semibold)
-                    .textFieldStyle(.plain)
+    private var metadataSidebar: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                // Roll identity
+                VStack(alignment: .leading, spacing: 6) {
+                    TextField("Roll name", text: $roll.name, prompt: Text("Den med Mitsubishi"))
+                        .font(.title2)
+                        .fontWeight(.semibold)
+                        .textFieldStyle(.plain)
 
-                Spacer()
+                    Label(roll.folderName, systemImage: "folder")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
 
-                Text("\(roll.photoCount) photos")
-                    .foregroundStyle(.secondary)
-            }
-
-            // Folder name shown as subtitle for reference
-            Label(roll.folderName, systemImage: "folder")
-                .font(.caption)
-                .foregroundStyle(.tertiary)
-        }
-    }
-
-    // MARK: - Metadata form
-
-    private var metadataForm: some View {
-        VStack(alignment: .leading, spacing: 12) {
-        GroupBox {
-            VStack(alignment: .leading, spacing: 12) {
-                // Shoot date
-                HStack {
-                    Text("Shoot date")
-                        .frame(width: 80, alignment: .leading)
-                    // DatePicker with .graphical or .field style.
-                    // .field is compact — just a text field with
-                    // a small calendar popover.
-                    DatePicker(
-                        "",
-                        selection: $roll.shootDate,
-                        displayedComponents: .date
-                    )
-                    .labelsHidden()
+                    Text("\(roll.photoCount) photos")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
 
                 Divider()
 
-                // Film stock with suggestions menu
-                HStack {
-                    Text("Film stock")
-                        .frame(width: 80, alignment: .leading)
-                    TextField("Film stock", text: $roll.filmStock)
-                        .textFieldStyle(.roundedBorder)
-                    // Film stock suggestions from preferences.
-                    // Tapping an option fills the text field.
-                    Menu {
-                        ForEach(PreferencesView.parseFilmStocks(from: filmStocksText), id: \.self) { stock in
-                            Button(stock) {
-                                roll.filmStock = stock
-                            }
-                        }
-                    } label: {
-                        Image(systemName: "chevron.down.circle")
-                            .foregroundStyle(.secondary)
-                    }
-                    .menuStyle(.borderlessButton)
-                    .fixedSize()
-                    .help("Common film stocks")
-                }
-            }
-            .padding(4)
-        }
+                // Shoot metadata
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Shoot details")
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
 
-        // MARK: EXIF rewrite action
-        exifRewriteSection
-        } // VStack
+                    DatePicker(
+                        "Date",
+                        selection: $roll.shootDate,
+                        displayedComponents: .date
+                    )
+
+                    HStack {
+                        TextField("Film stock", text: $roll.filmStock)
+                            .textFieldStyle(.roundedBorder)
+                        Menu {
+                            ForEach(PreferencesView.parseFilmStocks(from: filmStocksText), id: \.self) { stock in
+                                Button(stock) {
+                                    roll.filmStock = stock
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "chevron.down.circle")
+                                .foregroundStyle(.secondary)
+                        }
+                        .menuStyle(.borderlessButton)
+                        .fixedSize()
+                        .help("Common film stocks")
+                    }
+                }
+
+                Divider()
+
+                // Import settings (moved from Preferences)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Import settings")
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
+
+                    TextField("Album", text: $albumName)
+                        .textFieldStyle(.roundedBorder)
+
+                    TextField("Keywords", text: $defaultKeywords)
+                        .textFieldStyle(.roundedBorder)
+                    Text("Comma-separated. Film stock is added automatically.")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
+
+                Divider()
+
+                // Actions
+                exifRewriteSection
+                photosImportSection
+            }
+            .padding()
+        }
     }
 
     // MARK: - EXIF rewrite section
@@ -275,14 +264,16 @@ struct RollDetailView: View {
         rewriteCompleted = 0
         rewriteTotal = roll.photoCount
 
-        Task.detached {
-            let outputBase = outputFolderPath.isEmpty
-                ? nil
-                : URL(fileURLWithPath: outputFolderPath)
+        // Capture @MainActor values before the detached task
+        let outputBase = outputFolderPath.isEmpty
+            ? nil
+            : URL(fileURLWithPath: outputFolderPath)
+        let currentRoll = roll
 
+        Task.detached {
             do {
                 let result = try EXIFRewriter.rewriteRoll(
-                    roll,
+                    currentRoll,
                     outputBase: outputBase
                 ) { completed, total in
                     // Dispatch UI updates to the main thread.
@@ -301,6 +292,126 @@ struct RollDetailView: View {
                 await MainActor.run {
                     print("❌ EXIF rewrite failed: \(error)")
                     isRewriting = false
+                }
+            }
+        }
+    }
+
+    // MARK: - Photos import section
+
+    @AppStorage("albumName") private var albumName = "Analogue"
+    @AppStorage("defaultKeywords") private var defaultKeywords = "analogue"
+
+    @State private var isImporting = false
+    @State private var importError: String?
+
+    /// Whether the roll has been EXIF-rewritten and is ready for Photos import.
+    private var isReadyForImport: Bool {
+        roll.exifResult != nil
+            && roll.exifResult!.failureCount == 0
+            && roll.exifResult!.verificationPassed
+    }
+
+    private var photosImportSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Button {
+                    importToPhotos()
+                } label: {
+                    Label("Import to Photos", systemImage: "photo.badge.plus")
+                }
+                .disabled(!isReadyForImport || isImporting)
+
+                if isImporting {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text("Importing…")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                if roll.exifResult == nil {
+                    Text("Rewrite EXIF first")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            if let error = importError {
+                Label(error, systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.red)
+                    .font(.caption)
+            }
+
+            // Show result after import
+            if let result = roll.importResult {
+                GroupBox {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Label(
+                            "\(result.importedCount) photos imported",
+                            systemImage: "checkmark.circle.fill"
+                        )
+                        .foregroundStyle(.green)
+
+                        Label(
+                            "Album: \(result.albumName)",
+                            systemImage: "rectangle.stack"
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                        if !result.keywords.isEmpty {
+                            Label(
+                                "Keywords: \(result.keywords.joined(separator: ", "))",
+                                systemImage: "tag"
+                            )
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func importToPhotos() {
+        guard let exifResult = roll.exifResult else { return }
+
+        isImporting = true
+        importError = nil
+
+        // Build the keyword list: default keywords + film stock (if set)
+        var keywords = defaultKeywords
+            .components(separatedBy: ",")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+
+        if !roll.filmStock.isEmpty {
+            keywords.append(roll.filmStock)
+        }
+
+        // Capture @MainActor values before entering the detached task.
+        // @AppStorage properties live on the MainActor; we read them
+        // here (on MainActor) and pass plain values into the closure.
+        let album = albumName
+
+        // Run on a background thread — AppleScript blocks while Photos
+        // processes the import, which can take several seconds.
+        Task.detached {
+            do {
+                let result = try PhotosImporter.importFolder(
+                    exifResult.outputFolder,
+                    albumName: album,
+                    keywords: keywords
+                )
+                await MainActor.run {
+                    roll.importResult = result
+                    isImporting = false
+                }
+            } catch {
+                await MainActor.run {
+                    importError = error.localizedDescription
+                    isImporting = false
                 }
             }
         }

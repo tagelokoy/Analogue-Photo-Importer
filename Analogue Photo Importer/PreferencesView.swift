@@ -13,13 +13,8 @@ import SwiftUI
 /// automatically. Any view in the app can read the same keys to pick
 /// up the user's preferences — no manual synchronization needed.
 struct PreferencesView: View {
-    @AppStorage("albumName") private var albumName = "Analogue"
-    @AppStorage("defaultKeywords") private var defaultKeywords = "analogue"
     @AppStorage("outputFolderPath") private var outputFolderPath = ""
 
-    // Film stocks stored as a newline-separated string. Both this
-    // view and RollDetailView read the same @AppStorage key, so
-    // edits here appear in the roll form immediately.
     @AppStorage("favoriteFilmStocks") private var filmStocksText = Self.defaultFilmStocksText
 
     static let defaultFilmStocksText = """
@@ -44,15 +39,6 @@ struct PreferencesView: View {
         // left, controls on the right. It's the standard look for
         // settings windows (same as System Settings uses internally).
         Form {
-            // MARK: - Import settings
-            Section("Import") {
-                TextField("Album name:", text: $albumName)
-                TextField("Default keywords:", text: $defaultKeywords)
-                Text("Comma-separated. Applied to all imported photos.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
             // MARK: - Film stocks
             Section("Favorite Film Stocks") {
                 // TextEditor is SwiftUI's multi-line text field.

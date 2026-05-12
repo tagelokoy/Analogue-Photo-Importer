@@ -20,7 +20,7 @@ import os
 /// modification — pixel data is copied byte-for-byte, only the EXIF/TIFF
 /// metadata block is rewritten. This is the same approach Apple's own
 /// tools use; there is zero generation loss.
-enum EXIFRewriter {
+nonisolated enum EXIFRewriter {
 
     // MARK: - Result types
 
@@ -101,11 +101,18 @@ enum EXIFRewriter {
     ) throws -> RewriteResult {
         let outputFolder: URL
         if let base = outputBase {
+            // User chose a custom output folder in preferences
             outputFolder = base.appendingPathComponent("\(roll.folderName) (edited)")
         } else {
-            outputFolder = roll.folderURL
-                .deletingLastPathComponent()
-                .appendingPathComponent("\(roll.folderName) (edited)")
+            // Default: app's Documents directory inside the sandbox
+            // container. The sibling-of-source approach doesn't work
+            // under App Sandbox because the sandbox only grants access
+            // to the user-selected folder, not its parent. The app's
+            // container is always writable.
+            let documents = FileManager.default.urls(
+                for: .documentDirectory, in: .userDomainMask
+            ).first!
+            outputFolder = documents.appendingPathComponent("\(roll.folderName) (edited)")
         }
 
         guard outputFolder.standardizedFileURL != roll.folderURL.standardizedFileURL else {
@@ -174,6 +181,12 @@ enum EXIFRewriter {
         // SAFETY: never overwrite the source
         guard source.standardizedFileURL != destination.standardizedFileURL else {
             throw RewriteError.outputMatchesInput
+        }
+
+        // Remove existing file if re-running (idempotent)
+        let fm = FileManager.default
+        if fm.fileExists(atPath: destination.path) {
+            try fm.removeItem(at: destination)
         }
 
         // Read the source image
