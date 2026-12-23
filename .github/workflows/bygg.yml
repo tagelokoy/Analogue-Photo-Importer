@@ -76,11 +76,15 @@ jobs:
           diff navn.txt <(printf 'DSCF0001.JPG\nDSCF0002.JPG\nDSCF0003.MOV\n')
       - name: Test analog import med album
         if: ${{ !cancelled() }}
-        timeout-minutes: 8
+        timeout-minutes: 4
         run: |
           TCC="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/TCC/TCC.db"
-          sqlite3 "$TCC" "select service, client, auth_value, auth_version from access"
-          sqlite3 "$TCC" "update access set auth_value = 2 where client = 'lokoy.Bildesluse' and service like 'kTCCServicePhotos%'"
+          # simctl kan bare gi lov til å legge til bilder. Album krever full tilgang.
+          sqlite3 "$TCC" "
+            create temp table ny as select * from access where client = 'lokoy.Bildesluse' and service = 'kTCCServicePhotosAdd';
+            update ny set service = 'kTCCServicePhotos', auth_value = 2, auth_version = 2;
+            insert or replace into access select * from ny;
+            select service, client, auth_value, auth_version from access where client = 'lokoy.Bildesluse';"
           xcrun simctl spawn "$UDID" launchctl stop com.apple.tccd || true
           TEST_RUNNER_BILDESLUSE_PHOTOS=1 xcodebuild test-without-building -project Bildesluse.xcodeproj \
             -scheme Bildesluse -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
