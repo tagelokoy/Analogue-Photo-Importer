@@ -34,13 +34,14 @@ jobs:
           xcodebuild build-for-testing -project Bildesluse.xcodeproj -scheme Bildesluse \
             -destination "id=$UDID" -derivedDataPath build -quiet 2>&1 | tee bygg.log
       - name: Test på iPad-simulator
+        timeout-minutes: 15
         run: |
-          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Bildesluse.app
-          xcrun simctl privacy "$UDID" grant photos lokoy.Bildesluse
-          xcrun simctl privacy "$UDID" grant photos-add lokoy.Bildesluse
-          TEST_RUNNER_BILDESLUSE_PHOTOS=1 xcodebuild test-without-building -project Bildesluse.xcodeproj \
-            -scheme Bildesluse -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO
+          xcodebuild test-without-building -project Bildesluse.xcodeproj -scheme Bildesluse \
+            -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
+            -skip-testing:BildesluseTests/PhotosTests
       - name: Skjermbilder
+        if: ${{ !cancelled() }}
+        timeout-minutes: 8
         run: |
           CARD=/tmp/kort/DCIM/100_FUJI; mkdir -p "$CARD" /tmp/SSD
           for n in 1 2 3; do
@@ -51,7 +52,7 @@ jobs:
           cp BildesluseTests/Fixtures/flog2.mov "$CARD/DSCF0005.MOV"
           cp BildesluseTests/Fixtures/umerket.mov "$CARD/DSCF0006.MOV"
           vis() {
-            sleep 6
+            sleep 12
             xcrun simctl io "$UDID" screenshot "/tmp/$1.png" 2> /dev/null
             sips -Z 1100 -s format jpeg -s formatOptions 55 "/tmp/$1.png" --out "/tmp/$1.jpg" > /dev/null
             echo "BILDE $1 $(base64 -i "/tmp/$1.jpg" | tr -d '\n')"
@@ -59,3 +60,16 @@ jobs:
           xcrun simctl launch --terminate-running-process "$UDID" lokoy.Bildesluse; vis start
           SIMCTL_CHILD_BILDESLUSE_CARD=/tmp/kort SIMCTL_CHILD_BILDESLUSE_STORAGE=/tmp/SSD \
             xcrun simctl launch --terminate-running-process "$UDID" lokoy.Bildesluse; vis oversikt
+      - name: Test mot Bilder i simulatoren
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          xcrun simctl terminate "$UDID" lokoy.Bildesluse || true
+          xcrun simctl privacy "$UDID" grant photos lokoy.Bildesluse
+          xcrun simctl privacy "$UDID" grant photos-add lokoy.Bildesluse
+          (sleep 150; xcrun simctl io "$UDID" screenshot /tmp/bilder.png 2> /dev/null
+           sips -Z 900 -s format jpeg -s formatOptions 50 /tmp/bilder.png --out /tmp/bilder.jpg > /dev/null
+           echo "BILDE bilder $(base64 -i /tmp/bilder.jpg | tr -d '\n')") &
+          TEST_RUNNER_BILDESLUSE_PHOTOS=1 xcodebuild test-without-building -project Bildesluse.xcodeproj \
+            -scheme Bildesluse -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
+            -only-testing:BildesluseTests/PhotosTests

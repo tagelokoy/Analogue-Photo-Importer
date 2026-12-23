@@ -8,6 +8,7 @@ import Testing
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["BILDESLUSE_PHOTOS"] == "1"), .serialized)
 struct PhotosTests {
     @Test func importsPhotosAndVideoWithoutRaw() async throws {
+        print("Tilgang:", PHPhotoLibrary.authorizationStatus(for: .readWrite).rawValue, PHPhotoLibrary.authorizationStatus(for: .addOnly).rawValue)
         try await PhotosLibrary.requestAccess(.readWrite)
         let card = try TemporaryFolder(), storage = try TemporaryFolder(), other = try TemporaryFolder()
         try makeCard(in: card)
