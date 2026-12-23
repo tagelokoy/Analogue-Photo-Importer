@@ -7,12 +7,17 @@ permissions:
   contents: read
 
 jobs:
-  ipad:
+  bygg:
     runs-on: macos-26
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Bygg for Mac
+        run: |
+          xcodebuild build -project Bildesluse.xcodeproj -scheme Bildesluse \
+            -destination "platform=macOS" -derivedDataPath build-mac -quiet CODE_SIGNING_ALLOWED=NO
       - name: Finn iPad-simulator
+        if: ${{ !cancelled() }}
         run: |
           xcodebuild -version
           UDID=$(xcrun simctl list devices available -j | python3 -c "
@@ -23,6 +28,7 @@ jobs:
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
       - name: Bygg for iPad
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           xcodebuild build-for-testing -project Bildesluse.xcodeproj -scheme Bildesluse \
@@ -53,13 +59,3 @@ jobs:
           xcrun simctl launch --terminate-running-process "$UDID" lokoy.Bildesluse; vis start
           SIMCTL_CHILD_BILDESLUSE_CARD=/tmp/kort SIMCTL_CHILD_BILDESLUSE_STORAGE=/tmp/SSD \
             xcrun simctl launch --terminate-running-process "$UDID" lokoy.Bildesluse; vis oversikt
-
-  mac:
-    runs-on: macos-26
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - name: Bygg for Mac
-        run: |
-          xcodebuild build -project Bildesluse.xcodeproj -scheme Bildesluse \
-            -destination "platform=macOS" -derivedDataPath build -quiet CODE_SIGNING_ALLOWED=NO
