@@ -1,4 +1,5 @@
 import Foundation
+import Photos
 
 nonisolated struct ImportJob: Sendable {
     let item: CardItem
