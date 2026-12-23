@@ -34,6 +34,25 @@ jobs:
           xcrun simctl privacy "$UDID" grant photos-add lokoy.Bildesluse
           TEST_RUNNER_BILDESLUSE_PHOTOS=1 xcodebuild test-without-building -project Bildesluse.xcodeproj \
             -scheme Bildesluse -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO
+      - name: Skjermbilder
+        run: |
+          CARD=/tmp/kort/DCIM/100_FUJI; mkdir -p "$CARD" /tmp/SSD
+          for n in 1 2 3; do
+            sips -s format jpeg Bildesluse/Assets.xcassets/AppIcon.appiconset/icon-1024.png --out "$CARD/DSCF000$n.JPG" > /dev/null
+            mkfile 40m "$CARD/DSCF000$n.RAF"
+          done
+          cp BildesluseTests/Fixtures/vanlig.mov "$CARD/DSCF0004.MOV"
+          cp BildesluseTests/Fixtures/flog2.mov "$CARD/DSCF0005.MOV"
+          cp BildesluseTests/Fixtures/umerket.mov "$CARD/DSCF0006.MOV"
+          vis() {
+            sleep 6
+            xcrun simctl io "$UDID" screenshot "/tmp/$1.png" 2> /dev/null
+            sips -Z 1100 -s format jpeg -s formatOptions 55 "/tmp/$1.png" --out "/tmp/$1.jpg" > /dev/null
+            echo "BILDE $1 $(base64 -i "/tmp/$1.jpg" | tr -d '\n')"
+          }
+          xcrun simctl launch --terminate-running-process "$UDID" lokoy.Bildesluse; vis start
+          SIMCTL_CHILD_BILDESLUSE_CARD=/tmp/kort SIMCTL_CHILD_BILDESLUSE_STORAGE=/tmp/SSD \
+            xcrun simctl launch --terminate-running-process "$UDID" lokoy.Bildesluse; vis oversikt
 
   mac:
     runs-on: macos-26
