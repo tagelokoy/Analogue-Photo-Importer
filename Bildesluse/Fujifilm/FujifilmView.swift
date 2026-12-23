@@ -130,8 +130,8 @@ struct FujifilmView: View {
                 if model.kindsOnCard.contains(.unknownVideo) {
                     Section {
                         Picker("Send usikker video til", selection: $model.unknownVideoDestination) {
-                            Text("Lagringsmappen").tag(Destination.storage)
-                            Text("Bilder").tag(Destination.photos)
+                            Text(Destination.storage.title).tag(Destination.storage)
+                            Text(Destination.photos.title).tag(Destination.photos)
                         }
                     } footer: {
                         Text("Disse videoene mangler Fujifilms merking, så appen vet ikke om de er F-Log.")
@@ -202,7 +202,7 @@ private struct KindRow: View {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(items.count) \(kind.title)")
-                    Text("\(size) → \(destination == .photos ? "Bilder" : "Lagringsmappen")")
+                    Text("\(size) → \(destination.title)")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -257,7 +257,7 @@ private struct ReportView: View {
                     Image(systemName: report.isComplete ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                         .foregroundStyle(report.isComplete ? .green : .orange)
                 }
-                LabeledContent("Lagt i Bilder", value: "\(report.toPhotos)")
+                LabeledContent("Lagt i Bilder-appen", value: "\(report.toPhotos)")
                 LabeledContent("Kopiert til lagringsmappen", value: "\(report.toStorage)")
                 if report.alreadyInStorage > 0 {
                     LabeledContent("Lå der fra før", value: "\(report.alreadyInStorage)")

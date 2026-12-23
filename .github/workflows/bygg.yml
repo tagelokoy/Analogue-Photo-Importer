@@ -66,8 +66,7 @@ jobs:
         run: |
           xcrun simctl terminate "$UDID" lokoy.Bildesluse || true
           xcrun simctl privacy "$UDID" grant photos lokoy.Bildesluse
-          xcrun simctl privacy "$UDID" grant photos-add lokoy.Bildesluse
-          (sleep 150; xcrun simctl io "$UDID" screenshot /tmp/bilder.png 2> /dev/null
+          (sleep 60; xcrun simctl io "$UDID" screenshot /tmp/bilder.png 2> /dev/null
            sips -Z 900 -s format jpeg -s formatOptions 50 /tmp/bilder.png --out /tmp/bilder.jpg > /dev/null
            echo "BILDE bilder $(base64 -i /tmp/bilder.jpg | tr -d '\n')") &
           TEST_RUNNER_BILDESLUSE_PHOTOS=1 xcodebuild test-without-building -project Bildesluse.xcodeproj \

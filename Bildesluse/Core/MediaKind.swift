@@ -4,6 +4,13 @@ import Foundation
 nonisolated enum Destination: String, Sendable {
     case photos
     case storage
+
+    var title: String {
+        switch self {
+        case .photos: "Bilder-appen"
+        case .storage: "Lagringsmappen"
+        }
+    }
 }
 
 /// What a file on the camera card is.
@@ -27,7 +34,7 @@ nonisolated enum MediaKind: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .photo: "Bilder"
+        case .photo: "Foto"
         case .raw: "RAW"
         case .video: "Vanlig video"
         case .logVideo: "F-Log-video"
