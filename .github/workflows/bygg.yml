@@ -38,7 +38,7 @@ jobs:
         run: |
           xcodebuild test-without-building -project Bildesluse.xcodeproj -scheme Bildesluse \
             -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
-            -skip-testing:BildesluseTests/PhotosTests
+            -skip-testing:BildesluseTests/PhotosAddTests -skip-testing:BildesluseTests/PhotosAlbumTests
       - name: Skjermbilder
         if: ${{ !cancelled() }}
         timeout-minutes: 8
@@ -60,15 +60,28 @@ jobs:
           xcrun simctl launch --terminate-running-process "$UDID" lokoy.Bildesluse; vis start
           SIMCTL_CHILD_BILDESLUSE_CARD=/tmp/kort SIMCTL_CHILD_BILDESLUSE_STORAGE=/tmp/SSD \
             xcrun simctl launch --terminate-running-process "$UDID" lokoy.Bildesluse; vis oversikt
-      - name: Test mot Bilder i simulatoren
+      - name: Test Fujifilm-import til Bilder
         if: ${{ !cancelled() }}
-        timeout-minutes: 12
+        timeout-minutes: 8
         run: |
           xcrun simctl terminate "$UDID" lokoy.Bildesluse || true
-          xcrun simctl privacy "$UDID" grant photos lokoy.Bildesluse
-          (sleep 60; xcrun simctl io "$UDID" screenshot /tmp/bilder.png 2> /dev/null
-           sips -Z 900 -s format jpeg -s formatOptions 50 /tmp/bilder.png --out /tmp/bilder.jpg > /dev/null
-           echo "BILDE bilder $(base64 -i /tmp/bilder.jpg | tr -d '\n')") &
+          xcrun simctl privacy "$UDID" grant photos-add lokoy.Bildesluse
           TEST_RUNNER_BILDESLUSE_PHOTOS=1 xcodebuild test-without-building -project Bildesluse.xcodeproj \
             -scheme Bildesluse -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
-            -only-testing:BildesluseTests/PhotosTests
+            -only-testing:BildesluseTests/PhotosAddTests
+          # Se etter i selve biblioteket: tre filer, og ingen RAW.
+          DB="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Media/PhotoData/Photos.sqlite"
+          sleep 5
+          sqlite3 "$DB" "select ZORIGINALFILENAME from ZADDITIONALASSETATTRIBUTES where ZORIGINALFILENAME like 'DSCF%' order by 1" | tee navn.txt
+          diff navn.txt <(printf 'DSCF0001.JPG\nDSCF0002.JPG\nDSCF0003.MOV\n')
+      - name: Test analog import med album
+        if: ${{ !cancelled() }}
+        timeout-minutes: 8
+        run: |
+          TCC="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/TCC/TCC.db"
+          sqlite3 "$TCC" "select service, client, auth_value, auth_version from access"
+          sqlite3 "$TCC" "update access set auth_value = 2 where client = 'lokoy.Bildesluse' and service like 'kTCCServicePhotos%'"
+          xcrun simctl spawn "$UDID" launchctl stop com.apple.tccd || true
+          TEST_RUNNER_BILDESLUSE_PHOTOS=1 xcodebuild test-without-building -project Bildesluse.xcodeproj \
+            -scheme Bildesluse -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
+            -only-testing:BildesluseTests/PhotosAlbumTests

@@ -5,10 +5,12 @@ import Testing
 
 /// Uses the real Photos library, so it only runs when asked to. The build
 /// server does this in a simulator that has been given access.
-@Suite(.enabled(if: ProcessInfo.processInfo.environment["BILDESLUSE_PHOTOS"] == "1"), .serialized)
-struct PhotosTests {
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["BILDESLUSE_PHOTOS"] == "1"))
+struct PhotosAddTests {
+    /// The build server checks afterwards that the library got exactly these
+    /// three files.
     @Test func importsPhotosAndVideoWithoutRaw() async throws {
-        try await PhotosLibrary.requestAccess(.readWrite)
+        try await PhotosLibrary.requestAccess(.addOnly)
         let card = try TemporaryFolder(), storage = try TemporaryFolder(), other = try TemporaryFolder()
         try makeCard(in: card)
         let items = try await CardScanner.scan(card.url).items
@@ -16,19 +18,12 @@ struct PhotosTests {
         let report = await engine.run(items.map { ImportJob(item: $0, destination: $0.kind.defaultDestination) }) { _ in }
         #expect(report.failures.map(\.reason) == [])
         #expect(report.toPhotos == 3)
-
-        let options = PHFetchOptions()
-        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-        var resources: [[PHAssetResource]] = []
-        PHAsset.fetchAssets(with: options).enumerateObjects { asset, _, _ in
-            let list = PHAssetResource.assetResources(for: asset)
-            if list.contains(where: { $0.originalFilename.hasPrefix("DSCF") }) { resources.append(list) }
-        }
-        #expect(resources.count >= 3)
-        // One resource each: no RAW has come along.
-        #expect(resources.allSatisfy { $0.count == 1 })
+        #expect(report.toStorage == 5)
     }
+}
 
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["BILDESLUSE_PHOTOS"] == "1"))
+struct PhotosAlbumTests {
     @Test func putsScansInAlbumWithTheRollDate() async throws {
         try await PhotosLibrary.requestAccess(.readWrite)
         let folder = try TemporaryFolder()
