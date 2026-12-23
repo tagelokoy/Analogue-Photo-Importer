@@ -1,5 +1,6 @@
 import Foundation
 import Photos
+import UniformTypeIdentifiers
 
 /// Adds files to Apple Photos.
 nonisolated enum PhotosLibrary {
@@ -10,7 +11,7 @@ nonisolated enum PhotosLibrary {
         var errorDescription: String? {
             switch self {
             case .accessDenied:
-                "Appen har ikke tilgang til Bilder. Slå på tilgang i Innstillinger → Personvern og sikkerhet → Bilder."
+                "Appen trenger full tilgang til Bilder. Slå det på i Innstillinger → Personvern og sikkerhet → Bilder."
             case .albumMissing:
                 "Albumet ble ikke funnet i Bilder."
             }
@@ -20,9 +21,8 @@ nonisolated enum PhotosLibrary {
     /// Adding files needs `.addOnly`. Working with albums needs `.readWrite`.
     static func requestAccess(_ level: PHAccessLevel) async throws {
         let status = await PHPhotoLibrary.requestAuthorization(for: level)
-        guard status == .authorized || (level == .readWrite && status == .limited) else {
-            throw LibraryError.accessDenied
-        }
+        // Limited access is not enough: it does not allow creating albums.
+        guard status == .authorized else { throw LibraryError.accessDenied }
     }
 
     /// Hands a file over to Photos. The file is moved, so pass a temporary
@@ -38,6 +38,10 @@ nonisolated enum PhotosLibrary {
             let options = PHAssetResourceCreationOptions()
             options.shouldMoveFile = true
             options.originalFilename = name
+            // Fujifilm names its HEIF files .HIF, which Photos does not know.
+            if temporaryFile.pathExtension.lowercased() == "hif" {
+                options.uniformTypeIdentifier = UTType.heic.identifier
+            }
 
             let request = PHAssetCreationRequest.forAsset()
             request.addResource(with: type, fileURL: temporaryFile, options: options)
