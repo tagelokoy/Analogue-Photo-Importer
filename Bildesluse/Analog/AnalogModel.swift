@@ -39,16 +39,8 @@ final class AnalogModel {
             let awake = ScreenAwake()
             defer { awake.end() }
             do {
-                let albumName = album.trimmingCharacters(in: .whitespaces)
-                var albumID: String?
-                if albumName.isEmpty {
-                    try await PhotosLibrary.requestAccess(.addOnly)
-                } else {
-                    try await PhotosLibrary.requestAccess(.readWrite)
-                    albumID = try await PhotosLibrary.albumID(named: albumName)
-                }
-
-                let importer = RollImporter { [albumID] file, date in
+                let albumID = try await PhotosLibrary.prepare(album: album)
+                let importer = RollImporter { file, date in
                     try await PhotosLibrary.add(temporaryFile: file, type: .photo, creationDate: date, albumID: albumID)
                 }
                 let (steps, continuation) = AsyncStream.makeStream(of: Int.self, bufferingPolicy: .bufferingNewest(1))

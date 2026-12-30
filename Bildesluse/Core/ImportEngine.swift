@@ -124,7 +124,7 @@ nonisolated struct ImportEngine: Sendable {
         guard let storageFolder else { throw CocoaError(.fileNoSuchFile) }
         let day = item.date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
         let folder = storageFolder
-            .appendingPathComponent(item.kind.storageFolderName)
+            .appendingPathComponent(item.kind.storageSubfolder)
             .appendingPathComponent(day)
         return try VerifiedCopy.copy(item.url, intoFolder: folder, progress: progress)
     }

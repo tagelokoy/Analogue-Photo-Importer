@@ -45,6 +45,12 @@ final class FujifilmModel {
         scan.items.count { importedKeys.contains($0.logKey) }
     }
 
+    /// Files on the card that have no copy yet. Counts the whole card, also
+    /// what was switched off or could not be read.
+    var notImportedCount: Int {
+        scan.items.count - alreadyImportedCount + scan.unreadable.count
+    }
+
     var jobs: [ImportJob] {
         kindsOnCard
             .filter { !disabledKinds.contains($0) }
@@ -59,7 +65,7 @@ final class FujifilmModel {
         guard storageBytes > 0 else { return nil }
         guard storage.isAvailable else {
             return storage.name == nil
-                ? "Velg en lagringsmappe for RAW og F-Log."
+                ? "Velg en lagringsmappe for RAW og video til grading."
                 : "Fant ikke lagringsmappen. Koble til disken eller velg mappen på nytt."
         }
         if let free = storage.freeSpace, free < storageBytes {
@@ -101,11 +107,11 @@ final class FujifilmModel {
         }
     }
 
-    func startImport() {
+    func startImport(album: String) {
         guard let card, blocker == nil else { return }
         let jobs = jobs
         let storageAccess = jobs.contains { $0.destination == .storage } ? storage.access : nil
-        let engine = ImportEngine(cardFolder: card.url, storageFolder: storageAccess?.url)
+        var engine = ImportEngine(cardFolder: card.url, storageFolder: storageAccess?.url)
         phase = .importing(ImportProgress(totalFiles: jobs.count))
 
         work = Task {
@@ -113,7 +119,10 @@ final class FujifilmModel {
             defer { withExtendedLifetime(storageAccess) {} }
             do {
                 if jobs.contains(where: { $0.destination == .photos }) {
-                    try await PhotosLibrary.requestAccess(.addOnly)
+                    let albumID = try await PhotosLibrary.prepare(album: album)
+                    engine.addToPhotos = { file, kind in
+                        try await PhotosLibrary.add(temporaryFile: file, type: kind == .photo ? .photo : .video, albumID: albumID)
+                    }
                 }
             } catch {
                 errorMessage = error.localizedDescription
@@ -131,6 +140,7 @@ final class FujifilmModel {
             let report = await engine.run(jobs) { continuation.yield($0) }
             continuation.finish()
             await updates.value
+            importedKeys = await ImportLog.shared.importedKeys()
             phase = .finished(report)
         }
     }

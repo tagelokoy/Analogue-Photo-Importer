@@ -23,8 +23,8 @@ nonisolated enum MediaKind: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    /// Unrecognised video goes to storage: nothing is lost, and Photos is not
-    /// filled with flat log footage by mistake.
+    /// Photos gets what is ready to look at. RAW and video that needs grading
+    /// go to storage, and so does unrecognised video, to be on the safe side.
     var defaultDestination: Destination {
         switch self {
         case .photo, .video: .photos
@@ -37,7 +37,7 @@ nonisolated enum MediaKind: String, CaseIterable, Identifiable, Sendable {
         case .photo: "Foto"
         case .raw: "RAW"
         case .video: "Vanlig video"
-        case .logVideo: "F-Log-video"
+        case .logVideo: "Video til grading"
         case .unknownVideo: "Usikker video"
         }
     }
@@ -52,14 +52,13 @@ nonisolated enum MediaKind: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Subfolder used inside the storage folder.
-    var storageFolderName: String {
+    /// Subfolder used inside the storage folder. Same layout as the
+    /// `card_import.py` script, so both can fill the same disk.
+    var storageSubfolder: String {
         switch self {
-        case .photo: "Bilder"
-        case .raw: "RAW"
-        case .video: "Video"
-        case .logVideo: "F-Log"
-        case .unknownVideo: "Usikker video"
+        case .photo: "JPG"
+        case .raw: "RAF"
+        case .video, .logVideo, .unknownVideo: "ColorLab/Footage"
         }
     }
 
@@ -72,8 +71,8 @@ nonisolated enum MediaKind: String, CaseIterable, Identifiable, Sendable {
             return .raw
         case "mov", "mp4":
             switch try? FujiVideoMetadata.recordingMode(of: url) {
-            case .normal, .hlg: return .video
-            case .fLog, .fLog2: return .logVideo
+            case .normal: return .video
+            case .fLog, .fLog2, .hlg: return .logVideo
             case nil: return .unknownVideo
             }
         default:

@@ -25,6 +25,18 @@ nonisolated enum PhotosLibrary {
         guard status == .authorized else { throw LibraryError.accessDenied }
     }
 
+    /// Asks for the access an import needs, and finds or creates its album.
+    /// An empty name means no album.
+    static func prepare(album name: String) async throws -> String? {
+        let name = name.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else {
+            try await requestAccess(.addOnly)
+            return nil
+        }
+        try await requestAccess(.readWrite)
+        return try await albumID(named: name)
+    }
+
     /// Hands a file over to Photos. The file is moved, so pass a temporary
     /// copy and never the original.
     static func add(

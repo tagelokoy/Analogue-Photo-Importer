@@ -7,6 +7,7 @@ struct FujifilmView: View {
     @State private var model = FujifilmModel()
     @State private var pickerTarget = PickerTarget.card
     @State private var isPicking = false
+    @AppStorage("fujifilmAlbum") private var album = "X-T5"
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -55,7 +56,7 @@ struct FujifilmView: View {
         case .importing(let progress):
             ImportingView(progress: progress, cancel: model.cancel)
         case .finished(let report):
-            ReportView(report: report, retry: model.reviewAgain, done: model.reset)
+            ReportView(report: report, notImported: model.notImportedCount, retry: model.reviewAgain, done: model.reset)
         }
     }
 
@@ -96,7 +97,7 @@ struct FujifilmView: View {
         } header: {
             Text("Lagringsmappe")
         } footer: {
-            Text("Hit går RAW og F-Log-video, sortert etter type og dato.")
+            Text("RAW legges i RAF, og video til grading i ColorLab/Footage, i en mappe for hver dag.")
         }
     }
 
@@ -134,7 +135,7 @@ struct FujifilmView: View {
                             Text(Destination.photos.title).tag(Destination.photos)
                         }
                     } footer: {
-                        Text("Disse videoene mangler Fujifilms merking, så appen vet ikke om de er F-Log.")
+                        Text("Disse videoene mangler Fujifilms merking, så appen vet ikke om de trenger grading.")
                     }
                 }
 
@@ -145,6 +146,14 @@ struct FujifilmView: View {
                 }
 
                 storageSection
+
+                Section {
+                    LabeledContent("Album i Bilder-appen") {
+                        TextField("Album", text: $album, prompt: Text("Uten album"))
+                            .labelsHidden()
+                            .multilineTextAlignment(.trailing)
+                    }
+                }
             }
 
             if !model.scan.unreadable.isEmpty {
@@ -176,7 +185,7 @@ struct FujifilmView: View {
                     .multilineTextAlignment(.center)
             }
             Button {
-                model.startImport()
+                model.startImport(album: album)
             } label: {
                 Text(count == 1 ? "Importer 1 fil" : "Importer \(count) filer")
                     .frame(maxWidth: 360)
@@ -245,6 +254,7 @@ private struct ImportingView: View {
 
 private struct ReportView: View {
     let report: ImportReport
+    let notImported: Int
     let retry: () -> Void
     let done: () -> Void
 
@@ -266,9 +276,18 @@ private struct ReportView: View {
                     LabeledContent("Ikke importert", value: "\(report.notStarted)")
                 }
             } footer: {
-                Text(report.isComplete
-                    ? "Kopiene i lagringsmappen er lest tilbake og er like originalene."
-                    : "Ikke tøm kortet ennå. Alt som mangler, ligger fortsatt der.")
+                if report.toStorage > 0 {
+                    Text("Kopiene i lagringsmappen er lest tilbake og er like originalene.")
+                }
+            }
+
+            Section {
+                if notImported == 0 {
+                    Label("Alt på kortet er importert. Du kan formatere det i kameraet.", systemImage: "checkmark.shield")
+                } else {
+                    Label("Ikke formater kortet ennå. \(notImported) filer der er ikke importert.", systemImage: "exclamationmark.shield")
+                        .foregroundStyle(.orange)
+                }
             }
 
             if !report.failures.isEmpty {

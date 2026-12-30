@@ -37,14 +37,14 @@ struct ImportTests {
 
         let day = Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
         #expect(storage.contents() == [
-            "F-Log/\(day)/DSCF0004.MOV", "F-Log/\(day)/DSCF0005.MOV",
-            "RAW/\(day)/DSCF0001.RAF", "RAW/\(day)/DSCF0002.RAF",
-            "Usikker video/\(day)/DSCF0006.MOV",
+            "ColorLab/Footage/\(day)/DSCF0004.MOV", "ColorLab/Footage/\(day)/DSCF0005.MOV",
+            "ColorLab/Footage/\(day)/DSCF0006.MOV",
+            "RAF/\(day)/DSCF0001.RAF", "RAF/\(day)/DSCF0002.RAF",
         ])
         #expect(card.contents() == cardBefore)
         #expect(FileManager.default.contentsEqual(
             atPath: card.url.appendingPathComponent("DCIM/100_FUJI/DSCF0001.RAF").path,
-            andPath: storage.url.appendingPathComponent("RAW/\(day)/DSCF0001.RAF").path
+            andPath: storage.url.appendingPathComponent("RAF/\(day)/DSCF0001.RAF").path
         ))
 
         // A fresh reading of the log recognises every file.

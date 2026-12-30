@@ -5,7 +5,7 @@ import Testing
 struct SortingTests {
     @Test(arguments: [
         ("vanlig", MediaKind.video),
-        ("hlg", .video),
+        ("hlg", .logVideo),
         ("flog", .logVideo),
         ("flog2", .logVideo),
         ("umerket", .unknownVideo),
