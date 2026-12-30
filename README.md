@@ -16,6 +16,14 @@ Import-app for iPad og Mac. Den sorterer filene fra et Fujifilm-kort og retter d
 - Til slutt sier appen fra om alt på kortet er importert, så du vet om det kan formateres.
 - F-Log kjennes igjen på feltet `VideoRecordingMode` i Fujifilms egne metadata.
 
+## Innboks: fra iPad til disken på Mac-en
+
+På iPaden velger du en mappe i iCloud Drive som lagringsmappe. På Mac-en velger du den samme mappen under **Innboks**. Så lenge Bildesluse ligger i menylinjen, flytter den filene til disken hvert kvarter, og med en gang disken kobles til.
+
+- Den flytter bare RAF- og videofiler i `RAF` og `ColorLab/Footage` i innboksen. Alt annet får ligge.
+- En fil slettes fra innboksen først når kopien på disken er lest tilbake og er lik.
+- Er disken frakoblet, venter filene i iCloud.
+
 ## Installere på iPad
 
 1. Åpne `Bildesluse.xcodeproj` i Xcode.
@@ -28,5 +36,5 @@ Med gratis Apple-konto må appen installeres på nytt hver sjuende dag.
 ## Mapper
 
 - `Core`: sortering, kopiering og import til Bilder
-- `Fujifilm` og `Analog`: de to skjermbildene
+- `Fujifilm`, `Analog` og `Inbox`: skjermbildene, og tømming av innboksen
 - `BildesluseTests`: tester, kjøres på GitHub ved hver endring

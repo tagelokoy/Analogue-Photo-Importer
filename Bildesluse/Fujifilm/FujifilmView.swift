@@ -56,7 +56,7 @@ struct FujifilmView: View {
         case .importing(let progress):
             ImportingView(progress: progress, cancel: model.cancel)
         case .finished(let report):
-            ReportView(report: report, notImported: model.notImportedCount, retry: model.reviewAgain, done: model.reset)
+            ReportView(report: report, notImported: model.notImportedCount, isInICloud: model.storage.isInICloud, retry: model.reviewAgain, done: model.reset)
         }
     }
 
@@ -89,7 +89,7 @@ struct FujifilmView: View {
             LabeledContent {
                 Button(model.storage.name == nil ? "Velg" : "Endre") { pick(.storage) }
             } label: {
-                Label(model.storage.name ?? "Ikke valgt", systemImage: "externaldrive")
+                Label(model.storage.name ?? "Ikke valgt", systemImage: model.storage.isInICloud ? "icloud" : "externaldrive")
                 if model.storage.name != nil, !model.storage.isAvailable {
                     Text("Ikke tilkoblet")
                 }
@@ -97,7 +97,11 @@ struct FujifilmView: View {
         } header: {
             Text("Lagringsmappe")
         } footer: {
+            #if os(iOS)
+            Text("Velg en innboks i iCloud Drive, så flytter Bildesluse på Mac-en RAW og video til grading videre til disken din.")
+            #else
             Text("RAW legges i RAF, og video til grading i ColorLab/Footage, i en mappe for hver dag.")
+            #endif
         }
     }
 
@@ -255,6 +259,7 @@ private struct ImportingView: View {
 private struct ReportView: View {
     let report: ImportReport
     let notImported: Int
+    let isInICloud: Bool
     let retry: () -> Void
     let done: () -> Void
 
@@ -277,7 +282,9 @@ private struct ReportView: View {
                 }
             } footer: {
                 if report.toStorage > 0 {
-                    Text("Kopiene i lagringsmappen er lest tilbake og er like originalene.")
+                    Text(isInICloud
+                        ? "Filene lastes nå opp til iCloud. Mac-en flytter dem videre når de er framme."
+                        : "Kopiene i lagringsmappen er lest tilbake og er like originalene.")
                 }
             }
 

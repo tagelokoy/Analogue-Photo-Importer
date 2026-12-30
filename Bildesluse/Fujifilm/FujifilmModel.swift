@@ -18,7 +18,7 @@ final class FujifilmModel {
     private(set) var importedKeys: Set<String> = []
     var errorMessage: String?
 
-    let storage = StorageFolder()
+    let storage = SavedFolder.storage
     var disabledKinds: Set<MediaKind> = []
     var skipsImported = true
     var unknownVideoDestination: Destination = .storage

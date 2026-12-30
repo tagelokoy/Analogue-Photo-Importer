@@ -1,15 +1,18 @@
 import Foundation
 import Observation
 
-/// The folder for RAW and log files. Remembered between launches.
+/// A folder the user has picked, remembered between launches.
 @Observable
-final class StorageFolder {
+final class SavedFolder {
+    /// The folder for RAW and video to grade.
+    static let storage = SavedFolder(key: "storageFolder")
+
     private(set) var access: FolderAccess?
     /// Name of a remembered folder, also while its disk is unplugged.
     private(set) var name: String?
 
-    private static let bookmarkKey = "storageFolderBookmark"
-    private static let nameKey = "storageFolderName"
+    private let bookmarkKey: String
+    private let nameKey: String
 
     #if os(macOS)
     private static let creationOptions: URL.BookmarkCreationOptions = .withSecurityScope
@@ -19,14 +22,21 @@ final class StorageFolder {
     private static let resolutionOptions: URL.BookmarkResolutionOptions = []
     #endif
 
-    init() {
-        name = UserDefaults.standard.string(forKey: Self.nameKey)
+    init(key: String) {
+        bookmarkKey = key + "Bookmark"
+        nameKey = key + "Name"
+        name = UserDefaults.standard.string(forKey: nameKey)
         reconnect()
     }
 
     var isAvailable: Bool {
         guard let access else { return false }
         return (try? access.url.checkResourceIsReachable()) == true
+    }
+
+    var isInICloud: Bool {
+        guard let access else { return false }
+        return FileManager.default.isUbiquitousItem(at: access.url)
     }
 
     var freeSpace: Int64? {
@@ -40,16 +50,16 @@ final class StorageFolder {
         let access = FolderAccess(url)
         self.access = access
         name = access.displayName
-        UserDefaults.standard.set(name, forKey: Self.nameKey)
+        UserDefaults.standard.set(name, forKey: nameKey)
         // Without a bookmark the folder still works, but must be picked again next time.
         let bookmark = try? url.bookmarkData(options: Self.creationOptions, includingResourceValuesForKeys: nil, relativeTo: nil)
-        UserDefaults.standard.set(bookmark, forKey: Self.bookmarkKey)
+        UserDefaults.standard.set(bookmark, forKey: bookmarkKey)
     }
 
     /// Tries to find the remembered folder again, for example after its disk
     /// has been plugged back in.
     func reconnect() {
-        guard !isAvailable, let bookmark = UserDefaults.standard.data(forKey: Self.bookmarkKey) else { return }
+        guard !isAvailable, let bookmark = UserDefaults.standard.data(forKey: bookmarkKey) else { return }
         var isStale = false
         guard let url = try? URL(
             resolvingBookmarkData: bookmark,

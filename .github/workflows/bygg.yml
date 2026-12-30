@@ -16,6 +16,24 @@ jobs:
         run: |
           xcodebuild build -project Bildesluse.xcodeproj -scheme Bildesluse \
             -destination "platform=macOS" -derivedDataPath build-mac -quiet CODE_SIGNING_ALLOWED=NO
+      - name: Test innboksen på Mac
+        if: ${{ !cancelled() }}
+        timeout-minutes: 3
+        run: |
+          mkdir -p /tmp/innboks/RAF/2026-12-30 /tmp/innboks/ColorLab/Footage/2026-12-30 /tmp/lager
+          mkfile 20m /tmp/innboks/RAF/2026-12-30/DSCF0001.RAF
+          cp BildesluseTests/Fixtures/flog2.mov /tmp/innboks/ColorLab/Footage/2026-12-30/DSCF0002.MOV
+          echo hei > /tmp/innboks/notat.txt
+          BILDESLUSE_INBOX=/tmp/innboks BILDESLUSE_STORAGE=/tmp/lager \
+            build-mac/Build/Products/Debug/Bildesluse.app/Contents/MacOS/Bildesluse > app.log 2>&1 &
+          sleep 25
+          screencapture -x /tmp/mac.png || true
+          sips -Z 1300 -s format jpeg -s formatOptions 60 /tmp/mac.png --out /tmp/mac.jpg > /dev/null || true
+          echo "BILDE mac $(base64 -i /tmp/mac.jpg | tr -d '\n')"
+          kill %1 || true
+          tail -5 app.log
+          diff <(cd /tmp/lager && find . -type f | sort) <(printf './ColorLab/Footage/2026-12-30/DSCF0002.MOV\n./RAF/2026-12-30/DSCF0001.RAF\n')
+          diff <(cd /tmp/innboks && find . -type f | sort) <(printf './notat.txt\n')
       - name: Finn iPad-simulator
         if: ${{ !cancelled() }}
         run: |
