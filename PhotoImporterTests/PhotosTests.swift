@@ -1,11 +1,11 @@
 import Foundation
 import Photos
 import Testing
-@testable import Bildesluse
+@testable import PhotoImporter
 
 /// Uses the real Photos library, so it only runs when asked to. The build
 /// server does this in a simulator that has been given access.
-@Suite(.enabled(if: ProcessInfo.processInfo.environment["BILDESLUSE_PHOTOS"] == "1"))
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["PHOTOIMPORTER_PHOTOS"] == "1"))
 struct PhotosAddTests {
     /// The build server checks afterwards that the library got exactly these
     /// three files.
@@ -22,7 +22,7 @@ struct PhotosAddTests {
     }
 }
 
-@Suite(.enabled(if: ProcessInfo.processInfo.environment["BILDESLUSE_PHOTOS"] == "1"))
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["PHOTOIMPORTER_PHOTOS"] == "1"))
 struct PhotosAlbumTests {
     @Test func putsScansInAlbumWithTheRollDate() async throws {
         try await PhotosLibrary.requestAccess(.readWrite)

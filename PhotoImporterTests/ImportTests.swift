@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Bildesluse
+@testable import PhotoImporter
 
 /// Stands in for Photos and notes what it is given.
 private actor FakePhotos {

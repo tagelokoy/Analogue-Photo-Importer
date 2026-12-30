@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Bygg for Mac
         run: |
-          xcodebuild build -project Bildesluse.xcodeproj -scheme Bildesluse \
+          xcodebuild build -project PhotoImporter.xcodeproj -scheme PhotoImporter \
             -destination "platform=macOS" -derivedDataPath build-mac -quiet CODE_SIGNING_ALLOWED=NO
       - name: Test innboksen på Mac
         if: ${{ !cancelled() }}
@@ -22,10 +22,10 @@ jobs:
         run: |
           mkdir -p /tmp/innboks/RAF/2026-12-30 /tmp/innboks/ColorLab/Footage/2026-12-30 /tmp/lager
           mkfile 20m /tmp/innboks/RAF/2026-12-30/DSCF0001.RAF
-          cp BildesluseTests/Fixtures/flog2.mov /tmp/innboks/ColorLab/Footage/2026-12-30/DSCF0002.MOV
+          cp PhotoImporterTests/Fixtures/flog2.mov /tmp/innboks/ColorLab/Footage/2026-12-30/DSCF0002.MOV
           echo hei > /tmp/innboks/notat.txt
-          BILDESLUSE_INBOX=/tmp/innboks BILDESLUSE_STORAGE=/tmp/lager \
-            build-mac/Build/Products/Debug/Bildesluse.app/Contents/MacOS/Bildesluse > app.log 2>&1 &
+          PHOTOIMPORTER_INBOX=/tmp/innboks PHOTOIMPORTER_STORAGE=/tmp/lager \
+            "build-mac/Build/Products/Debug/Photo Importer.app/Contents/MacOS/Photo Importer" > app.log 2>&1 &
           sleep 25
           screencapture -x /tmp/mac.png || true
           sips -Z 1300 -s format jpeg -s formatOptions 60 /tmp/mac.png --out /tmp/mac.jpg > /dev/null || true
@@ -49,26 +49,26 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           set -o pipefail
-          xcodebuild build-for-testing -project Bildesluse.xcodeproj -scheme Bildesluse \
+          xcodebuild build-for-testing -project PhotoImporter.xcodeproj -scheme PhotoImporter \
             -destination "id=$UDID" -derivedDataPath build -quiet 2>&1 | tee bygg.log
       - name: Test på iPad-simulator
         timeout-minutes: 15
         run: |
-          xcodebuild test-without-building -project Bildesluse.xcodeproj -scheme Bildesluse \
+          xcodebuild test-without-building -project PhotoImporter.xcodeproj -scheme PhotoImporter \
             -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
-            -skip-testing:BildesluseTests/PhotosAddTests -skip-testing:BildesluseTests/PhotosAlbumTests
+            -skip-testing:PhotoImporterTests/PhotosAddTests -skip-testing:PhotoImporterTests/PhotosAlbumTests
       - name: Skjermbilder
         if: ${{ !cancelled() }}
         timeout-minutes: 8
         run: |
           CARD=/tmp/kort/DCIM/100_FUJI; mkdir -p "$CARD" /tmp/SSD
           for n in 1 2 3; do
-            sips -s format jpeg Bildesluse/Assets.xcassets/AppIcon.appiconset/icon-1024.png --out "$CARD/DSCF000$n.JPG" > /dev/null
+            sips -s format jpeg PhotoImporter/Assets.xcassets/AppIcon.appiconset/icon-1024.png --out "$CARD/DSCF000$n.JPG" > /dev/null
             mkfile 40m "$CARD/DSCF000$n.RAF"
           done
-          cp BildesluseTests/Fixtures/vanlig.mov "$CARD/DSCF0004.MOV"
-          cp BildesluseTests/Fixtures/flog2.mov "$CARD/DSCF0005.MOV"
-          cp BildesluseTests/Fixtures/umerket.mov "$CARD/DSCF0006.MOV"
+          cp PhotoImporterTests/Fixtures/vanlig.mov "$CARD/DSCF0004.MOV"
+          cp PhotoImporterTests/Fixtures/flog2.mov "$CARD/DSCF0005.MOV"
+          cp PhotoImporterTests/Fixtures/umerket.mov "$CARD/DSCF0006.MOV"
           vis() {
             sleep 12
             xcrun simctl io "$UDID" screenshot "/tmp/$1.png" 2> /dev/null
@@ -76,7 +76,7 @@ jobs:
             echo "BILDE $1 $(base64 -i "/tmp/$1.jpg" | tr -d '\n')"
           }
           xcrun simctl launch --terminate-running-process "$UDID" lokoy.Bildesluse; vis start
-          SIMCTL_CHILD_BILDESLUSE_CARD=/tmp/kort SIMCTL_CHILD_BILDESLUSE_STORAGE=/tmp/SSD \
+          SIMCTL_CHILD_PHOTOIMPORTER_CARD=/tmp/kort SIMCTL_CHILD_PHOTOIMPORTER_STORAGE=/tmp/SSD \
             xcrun simctl launch --terminate-running-process "$UDID" lokoy.Bildesluse; vis oversikt
       - name: Test Fujifilm-import til Bilder
         if: ${{ !cancelled() }}
@@ -84,9 +84,9 @@ jobs:
         run: |
           xcrun simctl terminate "$UDID" lokoy.Bildesluse || true
           xcrun simctl privacy "$UDID" grant photos-add lokoy.Bildesluse
-          TEST_RUNNER_BILDESLUSE_PHOTOS=1 xcodebuild test-without-building -project Bildesluse.xcodeproj \
-            -scheme Bildesluse -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
-            -only-testing:BildesluseTests/PhotosAddTests
+          TEST_RUNNER_PHOTOIMPORTER_PHOTOS=1 xcodebuild test-without-building -project PhotoImporter.xcodeproj \
+            -scheme PhotoImporter -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
+            -only-testing:PhotoImporterTests/PhotosAddTests
           # Se etter i selve biblioteket: tre filer, og ingen RAW.
           DB="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Media/PhotoData/Photos.sqlite"
           sleep 5
@@ -104,6 +104,6 @@ jobs:
             insert or replace into access select * from ny;
             select service, client, auth_value, auth_version from access where client = 'lokoy.Bildesluse';"
           xcrun simctl spawn "$UDID" launchctl stop com.apple.tccd || true
-          TEST_RUNNER_BILDESLUSE_PHOTOS=1 xcodebuild test-without-building -project Bildesluse.xcodeproj \
-            -scheme Bildesluse -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
-            -only-testing:BildesluseTests/PhotosAlbumTests
+          TEST_RUNNER_PHOTOIMPORTER_PHOTOS=1 xcodebuild test-without-building -project PhotoImporter.xcodeproj \
+            -scheme PhotoImporter -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO \
+            -only-testing:PhotoImporterTests/PhotosAlbumTests

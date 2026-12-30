@@ -12,24 +12,24 @@
 			containerPortal = 4FA146662FA372040036BB30 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 4FA1466D2FA372040036BB30;
-			remoteInfo = Bildesluse;
+			remoteInfo = PhotoImporter;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		4FA1466E2FA372040036BB30 /* Bildesluse.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bildesluse.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		B1D000012FA372040036BB30 /* BildesluseTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BildesluseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4FA1466E2FA372040036BB30 /* Photo Importer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Photo Importer.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1D000012FA372040036BB30 /* PhotoImporterTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PhotoImporterTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		4FA146702FA372040036BB30 /* Bildesluse */ = {
+		4FA146702FA372040036BB30 /* PhotoImporter */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Bildesluse;
+			path = PhotoImporter;
 			sourceTree = "<group>";
 		};
-		B1D000022FA372040036BB30 /* BildesluseTests */ = {
+		B1D000022FA372040036BB30 /* PhotoImporterTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = BildesluseTests;
+			path = PhotoImporterTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -55,8 +55,8 @@
 		4FA146652FA372040036BB30 = {
 			isa = PBXGroup;
 			children = (
-				4FA146702FA372040036BB30 /* Bildesluse */,
-				B1D000022FA372040036BB30 /* BildesluseTests */,
+				4FA146702FA372040036BB30 /* PhotoImporter */,
+				B1D000022FA372040036BB30 /* PhotoImporterTests */,
 				4FA1466F2FA372040036BB30 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -64,8 +64,8 @@
 		4FA1466F2FA372040036BB30 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				4FA1466E2FA372040036BB30 /* Bildesluse.app */,
-				B1D000012FA372040036BB30 /* BildesluseTests.xctest */,
+				4FA1466E2FA372040036BB30 /* Photo Importer.app */,
+				B1D000012FA372040036BB30 /* PhotoImporterTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -73,9 +73,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		4FA1466D2FA372040036BB30 /* Bildesluse */ = {
+		4FA1466D2FA372040036BB30 /* PhotoImporter */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 4FA146792FA372060036BB30 /* Build configuration list for PBXNativeTarget "Bildesluse" */;
+			buildConfigurationList = 4FA146792FA372060036BB30 /* Build configuration list for PBXNativeTarget "PhotoImporter" */;
 			buildPhases = (
 				4FA1466A2FA372040036BB30 /* Sources */,
 				4FA1466B2FA372040036BB30 /* Frameworks */,
@@ -86,16 +86,16 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				4FA146702FA372040036BB30 /* Bildesluse */,
+				4FA146702FA372040036BB30 /* PhotoImporter */,
 			);
-			name = "Bildesluse";
+			name = "PhotoImporter";
 			packageProductDependencies = (
 			);
-			productName = "Bildesluse";
-			productReference = 4FA1466E2FA372040036BB30 /* Bildesluse.app */;
+			productName = "PhotoImporter";
+			productReference = 4FA1466E2FA372040036BB30 /* Photo Importer.app */;
 			productType = "com.apple.product-type.application";
 		};
-		B1D000082FA372040036BB30 /* BildesluseTests */ = {
+		B1D000082FA372040036BB30 /* PhotoImporterTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = B1D000092FA372040036BB30;
 			buildPhases = (
@@ -109,11 +109,11 @@
 				B1D000072FA372040036BB30,
 			);
 			fileSystemSynchronizedGroups = (
-				B1D000022FA372040036BB30 /* BildesluseTests */,
+				B1D000022FA372040036BB30 /* PhotoImporterTests */,
 			);
-			name = BildesluseTests;
-			productName = BildesluseTests;
-			productReference = B1D000012FA372040036BB30 /* BildesluseTests.xctest */;
+			name = PhotoImporterTests;
+			productName = PhotoImporterTests;
+			productReference = B1D000012FA372040036BB30 /* PhotoImporterTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
@@ -131,7 +131,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 4FA146692FA372040036BB30 /* Build configuration list for PBXProject "Bildesluse" */;
+			buildConfigurationList = 4FA146692FA372040036BB30 /* Build configuration list for PBXProject "PhotoImporter" */;
 			developmentRegion = nb;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -146,8 +146,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				4FA1466D2FA372040036BB30 /* Bildesluse */,
-				B1D000082FA372040036BB30 /* BildesluseTests */,
+				4FA1466D2FA372040036BB30 /* PhotoImporter */,
+				B1D000082FA372040036BB30 /* PhotoImporterTests */,
 			);
 		};
 /* End PBXProject section */
@@ -189,7 +189,7 @@
 /* Begin PBXTargetDependency section */
 		B1D000072FA372040036BB30 = {
 			isa = PBXTargetDependency;
-			target = 4FA1466D2FA372040036BB30 /* Bildesluse */;
+			target = 4FA1466D2FA372040036BB30 /* PhotoImporter */;
 			targetProxy = B1D000062FA372040036BB30;
 		};
 /* End PBXTargetDependency section */
@@ -314,15 +314,16 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Bildesluse/Bildesluse-macOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "PhotoImporter/PhotoImporter-macOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Photo Importer";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Bildesluse legger JPEG-bilder og vanlige videoer i Bilder.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Bildesluse samler analoge bilder i albumet du velger.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Photo Importer legger JPEG-bilder og vanlige videoer i Bilder.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Photo Importer samler analoge bilder i albumet du velger.";
 				INFOPLIST_KEY_UIFileSharingEnabled = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -340,7 +341,8 @@
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "lokoy.Bildesluse";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_MODULE_NAME = PhotoImporter;
+				PRODUCT_NAME = "Photo Importer";
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
@@ -358,15 +360,16 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Bildesluse/Bildesluse-macOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "PhotoImporter/PhotoImporter-macOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Photo Importer";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Bildesluse legger JPEG-bilder og vanlige videoer i Bilder.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Bildesluse samler analoge bilder i albumet du velger.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Photo Importer legger JPEG-bilder og vanlige videoer i Bilder.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Photo Importer samler analoge bilder i albumet du velger.";
 				INFOPLIST_KEY_UIFileSharingEnabled = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -384,7 +387,8 @@
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "lokoy.Bildesluse";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_MODULE_NAME = PhotoImporter;
+				PRODUCT_NAME = "Photo Importer";
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
@@ -413,7 +417,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Bildesluse.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Bildesluse";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Photo Importer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Photo Importer";
 			};
 			name = Debug;
 		};
@@ -433,14 +437,14 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Bildesluse.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Bildesluse";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Photo Importer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Photo Importer";
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		4FA146692FA372040036BB30 /* Build configuration list for PBXProject "Bildesluse" */ = {
+		4FA146692FA372040036BB30 /* Build configuration list for PBXProject "PhotoImporter" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				4FA146772FA372060036BB30 /* Debug */,
@@ -449,7 +453,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		4FA146792FA372060036BB30 /* Build configuration list for PBXNativeTarget "Bildesluse" */ = {
+		4FA146792FA372060036BB30 /* Build configuration list for PBXNativeTarget "PhotoImporter" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				4FA1467A2FA372060036BB30 /* Debug */,

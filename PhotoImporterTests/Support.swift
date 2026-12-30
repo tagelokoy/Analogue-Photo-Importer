@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
-@testable import Bildesluse
+@testable import PhotoImporter
 
 final class BundleMarker {}
 

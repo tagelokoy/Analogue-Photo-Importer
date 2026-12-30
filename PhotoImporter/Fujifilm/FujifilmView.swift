@@ -37,8 +37,8 @@ struct FujifilmView: View {
         .task {
             // Lets automated tests open the app with a prepared card.
             let environment = ProcessInfo.processInfo.environment
-            if let path = environment["BILDESLUSE_STORAGE"] { model.storage.choose(URL(filePath: path)) }
-            if let path = environment["BILDESLUSE_CARD"] { model.openCard(URL(filePath: path)) }
+            if let path = environment["PHOTOIMPORTER_STORAGE"] { model.storage.choose(URL(filePath: path)) }
+            if let path = environment["PHOTOIMPORTER_CARD"] { model.openCard(URL(filePath: path)) }
         }
         #endif
     }
@@ -98,7 +98,7 @@ struct FujifilmView: View {
             Text("Lagringsmappe")
         } footer: {
             #if os(iOS)
-            Text("Velg en innboks i iCloud Drive, så flytter Bildesluse på Mac-en RAW og video til grading videre til disken din.")
+            Text("Velg en innboks i iCloud Drive, så flytter Photo Importer på Mac-en RAW og video til grading videre til disken din.")
             #else
             Text("RAW legges i RAF, og video til grading i ColorLab/Footage, i en mappe for hver dag.")
             #endif

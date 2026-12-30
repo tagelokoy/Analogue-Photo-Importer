@@ -1,7 +1,7 @@
 import Foundation
 import ImageIO
 import Testing
-@testable import Bildesluse
+@testable import PhotoImporter
 
 private actor Received {
     var files: [(name: String, date: String?, caption: String?, keywords: [String]?)] = []

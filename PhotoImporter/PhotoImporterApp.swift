@@ -1,12 +1,12 @@
 import SwiftUI
 
 @main
-struct BildesluseApp: App {
+struct PhotoImporterApp: App {
     #if os(macOS)
     @NSApplicationDelegateAdaptor(MacAppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        Window("Bildesluse", id: MainWindow.id) {
+        Window("Photo Importer", id: MainWindow.id) {
             MainWindow()
         }
         .defaultSize(width: 760, height: 640)
@@ -14,7 +14,7 @@ struct BildesluseApp: App {
         MenuBarExtra {
             InboxMenu()
         } label: {
-            Label("Bildesluse", systemImage: InboxModel.shared.symbol)
+            Label("Photo Importer", systemImage: InboxModel.shared.symbol)
         }
     }
     #else
@@ -49,7 +49,7 @@ struct MainWindow: View {
         }
         #if DEBUG && os(macOS)
         .onAppear {
-            if ProcessInfo.processInfo.environment["BILDESLUSE_INBOX"] != nil { page = .inbox }
+            if ProcessInfo.processInfo.environment["PHOTOIMPORTER_INBOX"] != nil { page = .inbox }
         }
         #endif
     }

@@ -30,7 +30,7 @@ struct InboxView: View {
                     set: { model.setStartsAtLogin($0) }
                 ))
             } footer: {
-                Text("Innboksen tømmes hvert kvarter så lenge Bildesluse ligger i menylinjen, også når vinduet er lukket.")
+                Text("Innboksen tømmes hvert kvarter så lenge Photo Importer ligger i menylinjen, også når vinduet er lukket.")
             }
 
             if !model.failures.isEmpty {
@@ -91,12 +91,12 @@ struct InboxMenu: View {
         Button("Tøm innboksen nå") { Task { await model.emptyInbox() } }
             .disabled(!model.isSetUp)
         Divider()
-        Button("Åpne Bildesluse") {
+        Button("Åpne Photo Importer") {
             NSApp.setActivationPolicy(.regular)
             openWindow(id: MainWindow.id)
             NSApp.activate()
         }
-        Button("Avslutt Bildesluse") { NSApp.terminate(nil) }
+        Button("Avslutt Photo Importer") { NSApp.terminate(nil) }
     }
 }
 #endif

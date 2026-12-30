@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Bildesluse
+@testable import PhotoImporter
 
 struct InboxTests {
     @Test func movesOnlyTheAppsOwnFiles() async throws {

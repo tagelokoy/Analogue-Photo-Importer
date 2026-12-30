@@ -1,4 +1,4 @@
-# Bildesluse
+# Photo Importer
 
 Import-app for iPad og Mac. Den sorterer filene fra et Fujifilm-kort og retter datoen på skannede filmruller.
 
@@ -18,7 +18,7 @@ Import-app for iPad og Mac. Den sorterer filene fra et Fujifilm-kort og retter d
 
 ## Innboks: fra iPad til disken på Mac-en
 
-På iPaden velger du en mappe i iCloud Drive som lagringsmappe. På Mac-en velger du den samme mappen under **Innboks**. Så lenge Bildesluse ligger i menylinjen, flytter den filene til disken hvert kvarter, og med en gang disken kobles til.
+På iPaden velger du en mappe i iCloud Drive som lagringsmappe. På Mac-en velger du den samme mappen under **Innboks**. Så lenge Photo Importer ligger i menylinjen, flytter den filene til disken hvert kvarter, og med en gang disken kobles til.
 
 - Den flytter bare RAF- og videofiler i `RAF` og `ColorLab/Footage` i innboksen. Alt annet får ligge.
 - En fil slettes fra innboksen først når kopien på disken er lest tilbake og er lik.
@@ -26,8 +26,8 @@ På iPaden velger du en mappe i iCloud Drive som lagringsmappe. På Mac-en velge
 
 ## Installere på iPad
 
-1. Åpne `Bildesluse.xcodeproj` i Xcode.
-2. Velg prosjektet, målet **Bildesluse** og fanen **Signing & Capabilities**. Velg Apple-kontoen din som Team.
+1. Åpne `PhotoImporter.xcodeproj` i Xcode.
+2. Velg prosjektet, målet **PhotoImporter** og fanen **Signing & Capabilities**. Velg Apple-kontoen din som Team.
 3. Koble til iPaden, velg den øverst og trykk Kjør.
 4. Første gang må du slå på Utviklermodus på iPaden (Innstillinger → Personvern og sikkerhet) og godkjenne kontoen under Generelt → VPN og enhetsadministrering.
 
@@ -37,4 +37,4 @@ Med gratis Apple-konto må appen installeres på nytt hver sjuende dag.
 
 - `Core`: sortering, kopiering og import til Bilder
 - `Fujifilm`, `Analog` og `Inbox`: skjermbildene, og tømming av innboksen
-- `BildesluseTests`: tester, kjøres på GitHub ved hver endring
+- `PhotoImporterTests`: tester, kjøres på GitHub ved hver endring

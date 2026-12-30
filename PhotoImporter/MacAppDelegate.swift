@@ -8,8 +8,8 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         #if DEBUG
         // Lets automated tests start with prepared folders.
         let environment = ProcessInfo.processInfo.environment
-        if let path = environment["BILDESLUSE_STORAGE"] { SavedFolder.storage.choose(URL(filePath: path)) }
-        if let path = environment["BILDESLUSE_INBOX"] { InboxModel.shared.inbox.choose(URL(filePath: path)) }
+        if let path = environment["PHOTOIMPORTER_STORAGE"] { SavedFolder.storage.choose(URL(filePath: path)) }
+        if let path = environment["PHOTOIMPORTER_INBOX"] { InboxModel.shared.inbox.choose(URL(filePath: path)) }
         #endif
 
         if wasStartedAtLogin {
