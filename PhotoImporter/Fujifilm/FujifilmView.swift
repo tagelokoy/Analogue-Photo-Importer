@@ -44,6 +44,7 @@ struct FujifilmView: View {
         .onAppear {
             if CameraDetector.isEnabled { detector.start() }
         }
+        .onChange(of: detector.deviceName) { model.detectedDevice = detector.deviceName }
         #endif
         .fileImporter(isPresented: $isPicking, allowedContentTypes: [.folder]) { result in
             switch (result, pickerTarget) {

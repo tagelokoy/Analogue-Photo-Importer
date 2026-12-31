@@ -37,6 +37,8 @@ final class FujifilmModel {
     private(set) var isLastCardConnected = false
     private(set) var rememberedCardStatus = "ikke prøvd ennå"
     private var hasOpenedConnectedCard = false
+    /// Name of a camera or reader that iPadOS has announced.
+    var detectedDevice: String?
 
     // MARK: - Review
 
@@ -97,7 +99,8 @@ final class FujifilmModel {
             case .done:
                 return EdgeSnapshot(phase: .leaving)
             case .none:
-                return EdgeSnapshot(phase: .away)
+                if let detectedDevice { return EdgeSnapshot(phase: .ready, title: detectedDevice, detail: "Tilkoblet") }
+                return EdgeSnapshot(phase: isLastCardConnected ? .ready : .away)
             }
         case .scanning:
             return EdgeSnapshot(phase: .reading, title: "Minnekort tilkoblet", detail: "Leser filene …")

@@ -64,7 +64,7 @@ jobs:
             -skip-testing:PhotoImporterTests/PhotosAddTests -skip-testing:PhotoImporterTests/PhotosAlbumTests
       - name: Skjermbilder
         if: ${{ !cancelled() }}
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: |
           CARD=/tmp/kort/DCIM/100_FUJI; mkdir -p "$CARD" /tmp/SSD
           for n in 1 2 3; do
@@ -75,7 +75,7 @@ jobs:
           cp PhotoImporterTests/Fixtures/flog2.mov "$CARD/DSCF0005.MOV"
           cp PhotoImporterTests/Fixtures/umerket.mov "$CARD/DSCF0006.MOV"
           vis() {
-            sleep 12
+            sleep "${2:-12}"
             xcrun simctl io "$UDID" screenshot "/tmp/$1.png" 2> /dev/null
             sips -Z 1100 -s format jpeg -s formatOptions 55 "/tmp/$1.png" --out "/tmp/$1.jpg" > /dev/null
             echo "BILDE $1 $(base64 -i "/tmp/$1.jpg" | tr -d '\n')"
@@ -84,7 +84,7 @@ jobs:
           SIMCTL_CHILD_PHOTOIMPORTER_CARD=/tmp/kort SIMCTL_CHILD_PHOTOIMPORTER_STORAGE=/tmp/SSD \
             xcrun simctl launch --terminate-running-process "$UDID" lokoy.Bildesluse; vis oversikt
           kant() {
-            SIMCTL_CHILD_PHOTOIMPORTER_EDGE="$2" xcrun simctl launch --terminate-running-process "$UDID" lokoy.Bildesluse; vis "$1"
+            SIMCTL_CHILD_PHOTOIMPORTER_EDGE="$2" xcrun simctl launch --terminate-running-process "$UDID" lokoy.Bildesluse; vis "$1" 28
           }
           kant kant1 reading:bottom
           kant kant2 importing:right

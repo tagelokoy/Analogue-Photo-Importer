@@ -123,7 +123,7 @@ final class CameraDetector: NSObject {
     }
 }
 
-extension CameraDetector: @preconcurrency ICDeviceBrowserDelegate, @preconcurrency ICDeviceDelegate {
+extension CameraDetector: ICDeviceBrowserDelegate, ICDeviceDelegate {
     func deviceBrowser(_ browser: ICDeviceBrowser, didAdd device: ICDevice, moreComing: Bool) {
         found(device)
     }

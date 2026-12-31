@@ -45,9 +45,9 @@ private struct EdgeGlow: View, Animatable {
                 let isDark = colorScheme == .dark
 
                 ZStack {
-                    layer(samples, width: 76, blur: 32) { ($0.intensity * 0.6, $0.color) }
-                    layer(samples, width: 150, blur: 26) { (min(1, $0.bulge * 0.55), $0.color) }
-                    layer(samples, width: 30, blur: 9) { ($0.intensity * 0.9, $0.color) }
+                    layer(samples, width: 52, blur: 22) { ($0.intensity * 0.5, $0.color) }
+                    layer(samples, width: 120, blur: 22) { (min(1, $0.bulge * 0.5), $0.color) }
+                    layer(samples, width: 24, blur: 7) { ($0.intensity * 0.9, $0.color) }
                     layer(samples, width: 9, blur: 0.6) {
                         ($0.intensity * 0.95, $0.color.mixed(with: .white, isDark ? 0.35 : 0.15))
                     }

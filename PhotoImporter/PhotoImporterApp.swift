@@ -81,7 +81,11 @@ struct MainWindow: View {
             case "importing":
                 edge.show(EdgeSnapshot(phase: .importing, title: "31 av 51", detail: "DSCF0031.RAF", progress: 0.55, segments: progress.segments))
             case "finished":
-                edge.show(EdgeSnapshot(phase: .finished, title: "Alt er importert", detail: "Kortet kan tas ut", progress: 1, segments: progress.segments))
+                while true {
+                    edge.show(EdgeSnapshot(phase: .away))
+                    edge.show(EdgeSnapshot(phase: .finished, title: "Alt er importert", detail: "Kortet kan tas ut", progress: 1, segments: progress.segments))
+                    try? await Task.sleep(for: .seconds(4))
+                }
             default:
                 break
             }
