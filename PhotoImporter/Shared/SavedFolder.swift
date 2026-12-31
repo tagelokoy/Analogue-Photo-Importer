@@ -70,6 +70,33 @@ final class SavedFolder {
             access = nil
             return
         }
+        adopt(url, isStale: isStale)
+    }
+
+    /// Same as `reconnect`, but looks for the folder off the main thread. Made
+    /// for asking again and again whether a disk has appeared.
+    func reconnectInBackground() async {
+        guard !isAvailable, let bookmark = UserDefaults.standard.data(forKey: bookmarkKey) else { return }
+        guard let found = await Self.resolve(bookmark, options: Self.resolutionOptions) else {
+            access = nil
+            return
+        }
+        adopt(found.url, isStale: found.isStale)
+    }
+
+    @concurrent
+    private static func resolve(_ bookmark: Data, options: URL.BookmarkResolutionOptions) async -> (url: URL, isStale: Bool)? {
+        var isStale = false
+        guard let url = try? URL(
+            resolvingBookmarkData: bookmark,
+            options: options,
+            relativeTo: nil,
+            bookmarkDataIsStale: &isStale
+        ) else { return nil }
+        return (url, isStale)
+    }
+
+    private func adopt(_ url: URL, isStale: Bool) {
         let candidate = FolderAccess(url)
         guard (try? url.checkResourceIsReachable()) == true else {
             access = nil

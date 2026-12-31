@@ -42,6 +42,17 @@ nonisolated enum MediaKind: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// Used both in the list and in the light around the screen.
+    var color: RGB {
+        switch self {
+        case .photo: RGB(255, 160, 50)
+        case .raw: RGB(146, 92, 255)
+        case .video: RGB(64, 150, 255)
+        case .logVideo: RGB(255, 78, 140)
+        case .unknownVideo: RGB(150, 160, 170)
+        }
+    }
+
     var symbol: String {
         switch self {
         case .photo: "photo"

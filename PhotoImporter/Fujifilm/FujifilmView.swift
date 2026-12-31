@@ -2,6 +2,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct FujifilmView: View {
+    let edge: EdgeState
+
     private enum PickerTarget { case card, storage }
 
     @State private var model = FujifilmModel()
@@ -9,12 +11,40 @@ struct FujifilmView: View {
     @State private var isPicking = false
     @AppStorage("fujifilmAlbum") private var album = "X-T5"
     @Environment(\.scenePhase) private var scenePhase
+    #if os(iOS)
+    @State private var detector = CameraDetector()
+    @State private var isTesting = false
+    #endif
 
     var body: some View {
         NavigationStack {
             content
                 .navigationTitle("Fujifilm")
+                #if os(iOS)
+                .toolbar {
+                    if case .start = model.phase {
+                        ToolbarItem(placement: .primaryAction) {
+                            Button("Test tilkobling", systemImage: "cable.connector") { isTesting = true }
+                        }
+                    }
+                }
+                #endif
         }
+        .onChange(of: model.edge, initial: true) { _, snapshot in
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["PHOTOIMPORTER_EDGE"] != nil { return }
+            #endif
+            edge.show(snapshot)
+        }
+        .task { await model.watchCard() }
+        #if os(iOS)
+        .sheet(isPresented: $isTesting) {
+            ConnectionTestView(detector: detector, model: model)
+        }
+        .onAppear {
+            if CameraDetector.isEnabled { detector.start() }
+        }
+        #endif
         .fileImporter(isPresented: $isPicking, allowedContentTypes: [.folder]) { result in
             switch (result, pickerTarget) {
             case (.success(let url), .card): model.openCard(url)
@@ -70,12 +100,25 @@ struct FujifilmView: View {
     private var startView: some View {
         Form {
             Section {
+                if model.isLastCardConnected {
+                    Button {
+                        model.reopenLastCard()
+                    } label: {
+                        Label("Åpne kortet som er tilkoblet", systemImage: "sdcard.fill")
+                            .font(.headline)
+                    }
+                }
                 Button {
                     pick(.card)
                 } label: {
                     Label("Velg minnekort", systemImage: "sdcard")
                         .font(.headline)
                 }
+                #if os(iOS)
+                if let name = detector.deviceName {
+                    LabeledContent("Funnet av iPaden", value: name)
+                }
+                #endif
             } footer: {
                 Text("Sett kortet i en kortleser, velg det under Steder og trykk Åpne. Appen endrer eller sletter aldri noe på kortet.")
             }
@@ -221,6 +264,7 @@ private struct KindRow: View {
                 }
             } icon: {
                 Image(systemName: kind.symbol)
+                    .foregroundStyle(Color(.sRGB, red: kind.color.red, green: kind.color.green, blue: kind.color.blue))
             }
         }
         .disabled(items.isEmpty)

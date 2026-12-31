@@ -51,6 +51,11 @@ jobs:
           set -o pipefail
           xcodebuild build-for-testing -project PhotoImporter.xcodeproj -scheme PhotoImporter \
             -destination "id=$UDID" -derivedDataPath build -quiet 2>&1 | tee bygg.log
+      - name: Bygg for ekte iPad
+        if: ${{ !cancelled() }}
+        run: |
+          xcodebuild build -project PhotoImporter.xcodeproj -scheme PhotoImporter \
+            -destination "generic/platform=iOS" -derivedDataPath build-ipad -quiet CODE_SIGNING_ALLOWED=NO
       - name: Test på iPad-simulator
         timeout-minutes: 15
         run: |
@@ -78,6 +83,15 @@ jobs:
           xcrun simctl launch --terminate-running-process "$UDID" lokoy.Bildesluse; vis start
           SIMCTL_CHILD_PHOTOIMPORTER_CARD=/tmp/kort SIMCTL_CHILD_PHOTOIMPORTER_STORAGE=/tmp/SSD \
             xcrun simctl launch --terminate-running-process "$UDID" lokoy.Bildesluse; vis oversikt
+          kant() {
+            SIMCTL_CHILD_PHOTOIMPORTER_EDGE="$2" xcrun simctl launch --terminate-running-process "$UDID" lokoy.Bildesluse; vis "$1"
+          }
+          kant kant1 reading:bottom
+          kant kant2 importing:right
+          xcrun simctl ui "$UDID" appearance dark
+          kant kant3 importing:bottom
+          kant kant4 finished:left
+          xcrun simctl ui "$UDID" appearance light
       - name: Test Fujifilm-import til Bilder
         if: ${{ !cancelled() }}
         timeout-minutes: 8

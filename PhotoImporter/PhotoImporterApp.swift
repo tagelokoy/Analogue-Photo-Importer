@@ -32,11 +32,12 @@ struct MainWindow: View {
     private enum Page { case fujifilm, analog, inbox }
 
     @State private var page = Page.fujifilm
+    @State private var edge = EdgeState()
 
     var body: some View {
         TabView(selection: $page) {
             Tab("Fujifilm", systemImage: "camera", value: Page.fujifilm) {
-                FujifilmView()
+                FujifilmView(edge: edge)
             }
             Tab("Analog", systemImage: "film", value: Page.analog) {
                 AnalogView()
@@ -47,10 +48,44 @@ struct MainWindow: View {
             }
             #endif
         }
+        #if os(iOS)
+        .overlay { EdgeEffect(state: edge) }
+        #endif
+        #if DEBUG && os(iOS)
+        .onAppear { showEdgeForScreenshot() }
+        #endif
         #if DEBUG && os(macOS)
         .onAppear {
             if ProcessInfo.processInfo.environment["PHOTOIMPORTER_INBOX"] != nil { page = .inbox }
         }
         #endif
     }
+
+    #if DEBUG && os(iOS)
+    /// Lets automated tests take pictures of the edge, for example with
+    /// PHOTOIMPORTER_EDGE=importing:right.
+    private func showEdgeForScreenshot() {
+        guard let value = ProcessInfo.processInfo.environment["PHOTOIMPORTER_EDGE"] else { return }
+        let parts = value.split(separator: ":").map(String.init)
+        edge.port = parts.last.flatMap(PortSide.init) ?? .bottom
+        let progress = EdgeProgress([MediaKind.photo, .raw, .logVideo].map { (Int64(100), $0.color) })
+        Task {
+            switch parts.first {
+            case "reading":
+                // Keeps restarting, so any picture catches the sweep.
+                while true {
+                    edge.show(EdgeSnapshot(phase: .away))
+                    edge.show(EdgeSnapshot(phase: .reading, title: "Minnekort tilkoblet", detail: "Leser filene …"))
+                    try? await Task.sleep(for: .seconds(0.75))
+                }
+            case "importing":
+                edge.show(EdgeSnapshot(phase: .importing, title: "31 av 51", detail: "DSCF0031.RAF", progress: 0.55, segments: progress.segments))
+            case "finished":
+                edge.show(EdgeSnapshot(phase: .finished, title: "Alt er importert", detail: "Kortet kan tas ut", progress: 1, segments: progress.segments))
+            default:
+                break
+            }
+        }
+    }
+    #endif
 }

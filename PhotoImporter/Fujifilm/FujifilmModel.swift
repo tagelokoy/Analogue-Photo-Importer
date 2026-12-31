@@ -26,6 +26,18 @@ final class FujifilmModel {
     private var card: FolderAccess?
     private var work: Task<Void, Never>?
 
+    /// Why the app is back at the start.
+    private enum Departure { case none, pulledOut, done }
+    private var departure = Departure.none
+    private var edgeProgress = EdgeProgress([])
+
+    /// The card from last time. It opens by itself if iPadOS lets the app
+    /// find it again.
+    private let lastCard = SavedFolder(key: "lastCard")
+    private(set) var isLastCardConnected = false
+    private(set) var rememberedCardStatus = "ikke prøvd ennå"
+    private var hasOpenedConnectedCard = false
+
     // MARK: - Review
 
     func destination(for kind: MediaKind) -> Destination {
@@ -74,10 +86,103 @@ final class FujifilmModel {
         return nil
     }
 
+    // MARK: - Light around the screen
+
+    var edge: EdgeSnapshot {
+        switch phase {
+        case .start:
+            switch departure {
+            case .pulledOut:
+                return EdgeSnapshot(phase: .interrupted, title: "Kortet ble dratt ut", detail: "Koble det til for å fortsette")
+            case .done:
+                return EdgeSnapshot(phase: .leaving)
+            case .none:
+                return EdgeSnapshot(phase: .away)
+            }
+        case .scanning:
+            return EdgeSnapshot(phase: .reading, title: "Minnekort tilkoblet", detail: "Leser filene …")
+        case .review:
+            let count = jobs.count
+            return EdgeSnapshot(
+                phase: .ready,
+                title: count == 0 ? "Ingen nye filer" : "\(count) filer klare",
+                detail: count == 0 ? cardName : "Trykk Importer"
+            )
+        case .importing(let progress):
+            let position = edgeProgress.position(copiedBytes: progress.copiedBytes)
+            return EdgeSnapshot(
+                phase: .importing,
+                title: "\(min(progress.finishedFiles + 1, progress.totalFiles)) av \(progress.totalFiles)",
+                detail: progress.currentName,
+                progress: position,
+                segments: edgeProgress.segments
+            )
+        case .finished(let report):
+            return report.isComplete
+                ? EdgeSnapshot(
+                    phase: .finished,
+                    title: "Alt er importert",
+                    detail: notImportedCount == 0 ? "Kortet kan tas ut" : "\(notImportedCount) filer er ikke valgt",
+                    progress: 1,
+                    segments: edgeProgress.segments
+                )
+                : EdgeSnapshot(phase: .interrupted, title: "Importen er ikke ferdig", detail: "Originalene er trygge på kortet")
+        }
+    }
+
+    // MARK: - Card coming and going
+
+    /// Notices when the card is pulled out, and when the card from last time
+    /// is back. iPadOS has no message for this, so the app has to look.
+    func watchCard() async {
+        while !Task.isCancelled {
+            await checkCard()
+            try? await Task.sleep(for: .seconds(1.5))
+        }
+    }
+
+    private func checkCard() async {
+        if let card {
+            guard (try? card.url.checkResourceIsReachable()) != true else { return }
+            switch phase {
+            case .review:
+                departure = .pulledOut
+                reset()
+            case .finished(let report) where report.isComplete:
+                departure = .done
+                reset()
+            case .start, .scanning, .importing, .finished:
+                // Reading and importing report the missing card themselves.
+                break
+            }
+            return
+        }
+
+        guard case .start = phase, lastCard.name != nil else { return }
+        await lastCard.reconnectInBackground()
+        let isConnected = lastCard.isAvailable
+        rememberedCardStatus = isConnected ? "funnet igjen" : "ikke funnet"
+        isLastCardConnected = isConnected
+        guard case .start = phase, card == nil else { return }
+        if !isConnected {
+            hasOpenedConnectedCard = false
+        } else if !hasOpenedConnectedCard, let url = lastCard.access?.url {
+            openCard(url)
+        }
+    }
+
+    /// Opens the card from last time without the file picker.
+    func reopenLastCard() {
+        if let url = lastCard.access?.url { openCard(url) }
+    }
+
     // MARK: - Actions
 
     func openCard(_ url: URL) {
         let access = FolderAccess(url)
+        lastCard.choose(url)
+        hasOpenedConnectedCard = true
+        departure = .none
         card = access
         cardName = access.displayName
         disabledKinds = []
@@ -112,6 +217,10 @@ final class FujifilmModel {
         let jobs = jobs
         let storageAccess = jobs.contains { $0.destination == .storage } ? storage.access : nil
         var engine = ImportEngine(cardFolder: card.url, storageFolder: storageAccess?.url)
+        edgeProgress = EdgeProgress(kindsOnCard.compactMap { kind in
+            let bytes = jobs.filter { $0.item.kind == kind }.reduce(0) { $0 + $1.item.size }
+            return bytes > 0 ? (bytes, kind.color) : nil
+        })
         phase = .importing(ImportProgress(totalFiles: jobs.count))
 
         work = Task {
