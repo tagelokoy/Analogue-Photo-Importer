@@ -16,6 +16,12 @@ Import-app for iPad og Mac. Den sorterer filene fra et Fujifilm-kort og retter d
 - Til slutt sier appen fra om alt på kortet er importert, så du vet om det kan formateres.
 - F-Log kjennes igjen på feltet `VideoRecordingMode` i Fujifilms egne metadata.
 
+## Lys i skjermkanten (iPad)
+
+Lyset starter der USB-C-porten er, og følger med når du snur iPaden. Under import fylles kanten i fargen til filene som kopieres: oransje for foto, lilla for RAW, blå for vanlig video og rosa for video til grading. Grønt betyr ferdig, rødt betyr at kortet ble borte eller at noe gikk galt. Med Reduser bevegelse på står lyset stille.
+
+Appen husker kortet du valgte sist og prøver å åpne det av seg selv. iPadOS lar ikke alltid apper finne et kort igjen. **Test tilkobling** på startskjermen viser hva iPaden melder når du kobler til en kortleser eller et kamera.
+
 ## Innboks: fra iPad til disken på Mac-en
 
 På iPaden velger du en mappe i iCloud Drive som lagringsmappe. På Mac-en velger du den samme mappen under **Innboks**. Så lenge Photo Importer ligger i menylinjen, flytter den filene til disken hvert kvarter, og med en gang disken kobles til.
@@ -37,4 +43,6 @@ Med gratis Apple-konto må appen installeres på nytt hver sjuende dag.
 
 - `Core`: sortering, kopiering og import til Bilder
 - `Fujifilm`, `Analog` og `Inbox`: skjermbildene, og tømming av innboksen
+- `Edge`: lyset rundt skjermen
+- `Connection`: test av kortleser og kamera med kabel
 - `PhotoImporterTests`: tester, kjøres på GitHub ved hver endring
